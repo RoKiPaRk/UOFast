@@ -2,7 +2,7 @@ import time
 import logging
 from gevent import socket
 import uopy
-import UOFastConfig
+import UOFast.UOFastConfig as UOFastConfig
 
 class Connection(object):
     """A base connection class.

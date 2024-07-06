@@ -6,7 +6,7 @@ import tkinter as tk
 from turtle import left
 import requests
 import json
-import UOFastDataArray
+import UOFast.UOFastDataArray as UOFastDataArray
 
 # Top level window
 

@@ -2,7 +2,7 @@ from textwrap import indent
 import requests
 import uopy
 import json
-import UOFastDataArray
+import UOFast.UOFastDataArray as UOFastDataArray
 
   
 url = 'http://127.0.0.1:8000/UOFast'

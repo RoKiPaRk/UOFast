@@ -9,12 +9,11 @@ from socket import socket
 from fastapi import FastAPI, HTTPException
 from typing import List, Optional
 from pydantic import BaseModel
-from app.UOFastDataArray import *
 from gsocketpool import Pool
-from app.UOFastDataArray import * 
 import json
 import uopy
-import UOFastConfig
+from UOFast import UOFastConfig
+from UOFast.UOFastDataArray import *
 from gsocketpool.connection import m_connection
 from fastapi.openapi.utils import get_openapi
 #load UOFast.cfg params

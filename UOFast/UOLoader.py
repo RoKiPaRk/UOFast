@@ -5,7 +5,7 @@ from langchain_core.documents import Document
 from langchain_community.document_loaders.base import BaseLoader
 from langchain_community.document_loaders.helpers import detect_file_encodings
 import requests, json
-from app.UOFastDataArray import *
+from UOFast.UOFastDataArray import *
 from langchain_text_splitters import RecursiveJsonSplitter
 
 
