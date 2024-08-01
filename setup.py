@@ -10,29 +10,15 @@ setup(
   url = 'https://github.com/RoKiPaRk/UOFast',   # Provide either the link to your github or to your website
   download_url = 'https://github.com/RoKiPaRk/UOFast/archive/refs/tags/v1.1.7.tar.gz',    # I explain this later on
   keywords = ['uopy', 'restful', 'UniObject Connection'],   # Keywords that define your package best
-  install_requires=['anyio==3.6.1',
-          'certifi',
-          'cffi'
-          'charset-normalizer',
-          'click',
-          'colorama==0.4.5',
+  install_requires=[
           'fastapi',
           'gevent',
           'greenlet',
           'h11==0.13.0',
-          'idna',
-          'pycparser',
           'pydantic',
           'requests',
-          'sniffio',
-          'starlette',
-          'typing',
-        'typing_extensions',
         'uopy',
-        'urllib3',
         'uvicorn',
-        'zope.event==4.5.0',
-        'zope.interface==5.4.0',
         'langchain',
         'langchain_community'
   ],    

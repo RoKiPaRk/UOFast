@@ -21,7 +21,6 @@ configparams = UOFastConfig.uofastconfiguration()
 
 app = FastAPI()
 #pool = None
-    
 options = dict(user=configparams.UOuser, pw=configparams.UOpassword)
 
 #this is where the magic happens
@@ -82,8 +81,6 @@ def uofast_file_process(FileName :str):
 def uofast_file_process(FileName :file_dict_obj):
     file_name=FileName.file_name
     file_dict=FileName.dict_fields
-    print("UODFile ",file_name)
-    print("dict = " + str(file_dict))
 
     try:
         print("Params",str(FileName))
