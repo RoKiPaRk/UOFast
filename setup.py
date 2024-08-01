@@ -8,24 +8,34 @@ setup(
   author = 'Kurt Konchadi',                   # Type in your name
   author_email = 'tech@rokipark.ai',      # Type in your E-Mail
   url = 'https://github.com/RoKiPaRk/UOFast',   # Provide either the link to your github or to your website
-  download_url = 'https://github.com/RoKiPaRk/UOFast',    # I explain this later on
+  download_url = 'https://github.com/RoKiPaRk/UOFast/archive/refs/tags/v1.1.7.tar.gz',    # I explain this later on
   keywords = ['uopy', 'restful', 'UniObject Connection'],   # Keywords that define your package best
-  install_requires=[            # I get to this in a second
-          'uopy',
+  install_requires=['anyio==3.6.1',
+          'certifi',
+          'cffi'
+          'charset-normalizer',
+          'click',
+          'colorama==0.4.5',
           'fastapi',
-          'uvicorn',
-          'pydantic',
-          'requests',
-          'gsocketpool',
-          'anyio',
           'gevent',
           'greenlet',
-          'typing_extensions',
+          'h11==0.13.0',
+          'idna',
+          'pycparser',
+          'pydantic',
+          'requests',
+          'sniffio',
+          'starlette',
           'typing',
-          'langchain',
-          'langchain_community'
-
-      ],
+        'typing_extensions',
+        'uopy',
+        'urllib3',
+        'uvicorn',
+        'zope.event==4.5.0',
+        'zope.interface==5.4.0',
+        'langchain',
+        'langchain_community'
+  ],    
   classifiers=[
     'Development Status :: 3 - Alpha',      # Chose either "3 - Alpha", "4 - Beta" or "5 - Production/Stable" as the current state of your package
     'Intended Audience :: Developers',      # Define that your audience are developers
