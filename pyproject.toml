@@ -15,4 +15,18 @@ Home = "https://github.com/RoKiPaRk/UOFast"
 Web = "http://rokipark.ai"
 
 [tool.setuptools.package-data]
-myModule = ["*.cfg"]
+myModule = ["*.cfg", "*.bat"]
+
+[project]
+dependencies = [
+    "fastapi",
+    "gevent",
+    "greenlet",
+    "h11==0.13.0",
+    "pydantic",
+    "requests",
+    "uopy",
+    "uvicorn",
+    "langchain",
+    "langchain_community"
+]

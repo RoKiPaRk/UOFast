@@ -1,1 +1,1 @@
-python -m uvicorn main:app --port 8200
+python -m uvicorn UOFast\main:app --port 8200
