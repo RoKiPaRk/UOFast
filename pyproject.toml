@@ -13,3 +13,6 @@ dynamic = ["version", "description"]
 [project.urls]
 Home = "https://github.com/RoKiPaRk/UOFast"
 Web = "http://rokipark.ai"
+
+[tool.setuptools.package-data]
+myModule = ["*.cfg"]
