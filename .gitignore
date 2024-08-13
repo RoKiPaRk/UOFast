@@ -1,2 +1,4 @@
 UOFast.cfg
 .pypirc
+./dist
+.gitignore
