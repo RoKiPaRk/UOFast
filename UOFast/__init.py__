@@ -1,3 +1,0 @@
-from UOFast.UOFastConfig import uofastconfiguration, uofastlogging
-from UOFast.UOFastDataArray import uofield, dataconstants, mrecord, multi_svr_object, filedata, mdatarecord, file_dict_obj
-from UOFast.UOLoader import UOLoader
