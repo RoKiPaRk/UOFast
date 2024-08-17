@@ -1,10 +1,22 @@
 [build-system]
-requires = ["flit_core >=3.2,<4"]
+requires = ["flit_core >=3.2"]
 build-backend = "flit_core.buildapi"
 
 [project]
 name = "UOFast"
 authors = [{name = "RokiPark (c) Kurt Konchadi 2023", email = "tech@rokipark.ai"}]
+requires-python = ">=3.9"
+dependencies = [
+    "fastapi",
+    "gsocketpool",
+    "gevent",
+    "greenlet",
+    "pydantic",
+    "requests",
+    "uopy",
+    "langchain",
+    "langchain_community"
+]
 readme = "README.md"
 license = {file = "LICENSE"}
 classifiers = ["License :: OSI Approved :: MIT License"]
@@ -15,18 +27,4 @@ Home = "https://github.com/RoKiPaRk/UOFast"
 Web = "http://rokipark.ai"
 
 [tool.setuptools.package-data]
-myModule = ["*.cfg", "*.bat"]
-
-[project]
-dependencies = [
-    "fastapi",
-    "gevent",
-    "greenlet",
-    "h11==0.13.0",
-    "pydantic",
-    "requests",
-    "uopy",
-    "uvicorn",
-    "langchain",
-    "langchain_community"
-]
+'UOFast' = ["*.cfg"]

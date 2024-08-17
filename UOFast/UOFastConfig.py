@@ -1,7 +1,7 @@
 from configparser import ConfigParser
 import ast
 import logging
-
+import os
 class uofastconfiguration(object):
 
     def __init__(self):
@@ -59,6 +59,12 @@ class uofastlogging(object):
     def setup_logger(self, logger_name, log_file, level=logging.INFO, logdir="uofastlogs"):
         l = logging.getLogger(logger_name)
         formatter = logging.Formatter('%(asctime)s %(message)s')
+        # Check whether the specified path exists or not
+        isExist = os.path.exists(logdir)
+        if not isExist:
+            # Create a logdir directory because it does not exist
+            os.makedirs(logdir)
+            print(logdir + "directory is created!")
         fileHandler = logging.FileHandler(logdir + "\\" + log_file, mode='w')
         fileHandler.setFormatter(formatter)
         streamHandler = logging.StreamHandler()

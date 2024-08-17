@@ -8,7 +8,7 @@ import contextlib
 import gevent
 from gevent import Greenlet
 
-from gsocketpool.exceptions import ConnectionNotFoundError, PoolExhaustedError
+from .exceptions import ConnectionNotFoundError, PoolExhaustedError
 
 
 class ConnectionReaper(Greenlet):
