@@ -13,7 +13,7 @@ from gsocketpool import Pool
 import json
 import uopy
 from UOFast import UOFastConfig
-from UOFast.UOFastDataArray import *
+from UOFast.UOClasses.UOFastDataArray import *
 from gsocketpool.connection import m_connection
 from fastapi.openapi.utils import get_openapi
 

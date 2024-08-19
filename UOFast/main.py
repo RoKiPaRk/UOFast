@@ -9,15 +9,15 @@ from socket import socket
 from fastapi import FastAPI, HTTPException
 from typing import List, Optional
 from pydantic import BaseModel
-from .gsocketpool import Pool
+from UOFast.gsocketpool.pool import Pool
 import json
 import uopy
-from UOFast import UOFastConfig
-from UOFast.UOFastDataArray import *
-from .gsocketpool.connection import m_connection
+from UOFast.UOClasses.UOFastConfig import uofastconfiguration
+from UOFast.UOClasses.UOFastDataArray import *
+from UOFast.gsocketpool.connection import m_connection
 from fastapi.openapi.utils import get_openapi
 #load UOFast.cfg params
-configparams = UOFastConfig.uofastconfiguration()
+configparams = uofastconfiguration()
 
 app = FastAPI()
 #pool = None
@@ -150,7 +150,7 @@ def _callsubroutine(Processname, Processparams):
             conn.logger_info("END Calling Subroutine ..." + Processname)
             #Now parse the return object            
             mstring = mrecord()
-            mstring = mstring.populateArray(retVars)
+            mstring.populateArray(retVars)
 
     except Exception as e:
         retVars = ""

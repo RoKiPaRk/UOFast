@@ -2,7 +2,11 @@ import time
 import logging
 from gevent import socket
 import uopy
-import UOFast.UOFastConfig as UOFastConfig
+import sys
+# adding to the system path
+sys.path.insert(0, '/UOFast')
+
+from UOFast.UOClasses.UOFastConfig import uofastconfiguration, uofastlogging
 
 class Connection(object):
     """A base connection class.
@@ -72,7 +76,7 @@ class m_connection(Connection):
         
     def uconnect(self, uuser, pw):
         
-        self.configparams = UOFastConfig.uofastconfiguration()
+        self.configparams = uofastconfiguration()
           
         try:
             conn = uopy.connect(host =self.configparams.UOhost, 
@@ -85,7 +89,7 @@ class m_connection(Connection):
             self.sessport = str(conn.get_atvar(uopy.AtVar.USER_NO))
             sessionlogfile = self.configparams.UOConnectionLogs.replace(".log",self.sessport + ".log")    
             
-            self.logger = UOFastConfig.uofastlogging(self.sessport, sessionlogfile).logger
+            self.logger = uofastlogging(self.sessport, sessionlogfile).logger
             self.logger_info("Connected to uopy")
             self.logger_info(sessionlogfile)
             
