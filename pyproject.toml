@@ -8,6 +8,7 @@ authors = [{name = "RokiPark (c) Kurt Konchadi 2023", email = "tech@rokipark.ai"
 requires-python = ">=3.9"
 dependencies = [
     "fastapi",
+    "uvicorn",
     "gsocketpool",
     "gevent",
     "greenlet",
