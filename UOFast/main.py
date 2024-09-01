@@ -9,6 +9,7 @@ from socket import socket
 from fastapi import FastAPI, HTTPException
 from typing import List, Optional
 from pydantic import BaseModel
+import uvicorn
 from UOFast.gsocketpool.pool import Pool
 import json
 import uopy
@@ -18,112 +19,113 @@ from UOFast.gsocketpool.connection import m_connection
 from fastapi.openapi.utils import get_openapi
 #load UOFast.cfg params
 
-class UOFastServer:
-    configparams = uofastconfiguration()
+class UOFastServer():
+    
+    def __init__(self):
+        self.configparams = uofastconfiguration()
+        self.app = FastAPI()
 
-    app = FastAPI()
-    #pool = None
-    options = dict(user=configparams.UOuser, pw=configparams.UOpassword)
+        #pool = None
+        self.options = dict(user=self.configparams.UOuser, pw=self.configparams.UOpassword)
 
-    #this is where the magic happens
-    pool = Pool(m_connection, options, initial_connections=configparams.initial_connections, 
-                max_connections=configparams.max_connections, 
-                reap_interval=configparams.reap_interval)
-
-
-    @app.on_event("shutdown")
-    def shutdown_event(self):
-        """very important for a clean shutdown and clear Pool sessions"""
-        for conn in self.pool._pool: 
-            conn.close()
-                
-    @app.get('/UOFast')
-    def uofast_process(self,multi_svr_object : multi_svr_object):
-        print("multi_svr_object",multi_svr_object)
-
-        try:
-            print("Params",multi_svr_object.ProcessParams)
-            #multi_svr_object.ProcessParams = json.loads(multi_svr_object.ProcessParams)
-            UOFast = self._callsubroutine(multi_svr_object.ProcessName, multi_svr_object.ProcessParams.getString())
-        except Exception as e:
-            raise HTTPException(status_code=418, detail=str(e))
-            #FastMVApi = None
-
-        return {'UOFast': UOFast}
-
-    @app.post('/UOFast')
-    def uofast_process(self, multi_svr_object : multi_svr_object):
-        print("multi_svr_object",multi_svr_object)
-
-        try:
-            print("Params",multi_svr_object.ProcessParams)
-            #multi_svr_object.ProcessParams = json.loads(multi_svr_object.ProcessParams)
-            UOFast = self._callsubroutine(multi_svr_object.ProcessName, multi_svr_object.ProcessParams.getString())
-        except Exception as e:
-            raise HTTPException(status_code=418, detail=str(e.detail))
-            #FastMVApi = None
-
-        return {'UOFast': UOFast}
-
-    @app.post('/UOFile/{FileName}')
-    def uofast_file_process(self, FileName :str):
-        print("multi_svr_object",FileName)
-
-        try:
-            print("Params",FileName)
-            #multi_svr_object.ProcessParams = json.loads(multi_svr_object.ProcessParams)
-            UOFast = self.__uogetfile(FileName)
-        except Exception as e:
-            raise HTTPException(status_code=418, detail=str(e.detail))
-            #FastMVApi = None
-
-        return UOFast
-
-    @app.post('/UODFile')
-    def uofast_file_process(self, FileName :file_dict_obj):
-        file_name=FileName.file_name
-        file_dict=FileName.dict_fields
-
-        try:
-            print("Params",str(FileName))
-            #multi_svr_object.ProcessParams = json.loads(multi_svr_object.ProcessParams)
-            UOFast = self.__uogetfilewithdict(FileName)
-        except Exception as e:
-            raise HTTPException(status_code=418, detail=str(e.detail))
-            #FastMVApi = None
-
-        return UOFast
-
-    @app.get('/UOFile/{FileName}')
-    def uofast_file_process(self, FileName :str):
-        print("multi_svr_object",FileName)
-
-        try:
-            print("Params",FileName)
-            #multi_svr_object.ProcessParams = json.loads(multi_svr_object.ProcessParams)
-            UOFast = self.__uogetfile(FileName)
-        except Exception as e:
-            raise HTTPException(status_code=418, detail=str(e.detail))
-            #FastMVApi = None
-
-        return UOFast
+        #this is where the magic happens
+        self.pool = Pool(m_connection, self.options, initial_connections=self.configparams.initial_connections, 
+                    max_connections=self.configparams.max_connections, 
+                    reap_interval=self.configparams.reap_interval)
 
 
-    def custom_openapi(self):
-        if self.app.openapi_schema:
+        @self.app.on_event("shutdown")
+        def shutdown_event():
+            """very important for a clean shutdown and clear Pool sessions"""
+            for conn in self.pool._pool: 
+                conn.close()
+                    
+        @self.app.get('/UOFast')
+        def uofast_process(multi_svr_object : multi_svr_object):
+            print("multi_svr_object",multi_svr_object)
+
+            try:
+                print("Params",multi_svr_object.ProcessParams)
+                #multi_svr_object.ProcessParams = json.loads(multi_svr_object.ProcessParams)
+                UOFast = self._callsubroutine(multi_svr_object.ProcessName, multi_svr_object.ProcessParams.getString())
+            except Exception as e:
+                raise HTTPException(status_code=418, detail=str(e))
+                #FastMVApi = None
+
+            return {'UOFast': UOFast}
+
+        @self.app.post('/UOFast')
+        def uofast_process(multi_svr_object : multi_svr_object):
+            print("multi_svr_object",multi_svr_object)
+
+            try:
+                print("Params",multi_svr_object.ProcessParams)
+                #multi_svr_object.ProcessParams = json.loads(multi_svr_object.ProcessParams)
+                UOFast = self._callsubroutine(multi_svr_object.ProcessName, multi_svr_object.ProcessParams.getString())
+            except Exception as e:
+                raise HTTPException(status_code=418, detail=str(e.detail))
+                #FastMVApi = None
+
+            return {'UOFast': UOFast}
+
+        @self.app.post('/UOFile/{FileName}')
+        def uofast_file_process(FileName :str):
+            print("multi_svr_object",FileName)
+
+            try:
+                print("Params",FileName)
+                #multi_svr_object.ProcessParams = json.loads(multi_svr_object.ProcessParams)
+                UOFast = self._uogetfile(FileName)
+            except Exception as e:
+                raise HTTPException(status_code=418, detail=str(e.detail))
+                #FastMVApi = None
+
+            return UOFast
+
+        @self.app.post('/UODFile')
+        def uofast_file_process(FileName :file_dict_obj):
+            file_name=FileName.file_name
+            file_dict=FileName.dict_fields
+
+            try:
+                print("Params",str(FileName))
+                #multi_svr_object.ProcessParams = json.loads(multi_svr_object.ProcessParams)
+                UOFast = self._uogetfilewithdict(FileName)
+            except Exception as e:
+                raise HTTPException(status_code=418, detail=str(e.detail))
+                #FastMVApi = None
+
+            return UOFast
+
+        @self.app.get('/UOFile/{FileName}')
+        def uofast_file_process(FileName :str):
+            print("multi_svr_object",FileName)
+
+            try:
+                print("Params",FileName)
+                #multi_svr_object.ProcessParams = json.loads(multi_svr_object.ProcessParams)
+                UOFast = self._uogetfile(FileName)
+            except Exception as e:
+                raise HTTPException(status_code=418, detail=str(e.detail))
+                #FastMVApi = None
+
+            return UOFast
+        '''
+        def custom_openapi():
+            if self.app.openapi_schema:
+                return self.app.openapi_schema
+            self.app.openapi_schema = get_openapi(
+                title="UOFast API",
+                version="1.1.0",
+                description="Restful connection pooling service for U2 databases, built on Python, FastAPI, uopy \n ( uopy, U2 database are registered trademarks of Rocket software. )", 
+                routes=self.app.routes,
+            )
+            
+            #self.app.openapi_schema = self.openapi_schema
             return self.app.openapi_schema
-        openapi_schema = get_openapi(
-            title="UOFast API",
-            version="1.1.0",
-            description="Restful connection pooling service for U2 databases, built on Python, FastAPI, uopy \n ( uopy, U2 database are registered trademarks of Rocket software. )", 
-            routes=self.app.routes,
-        )
+
         
-        self.app.openapi_schema = openapi_schema
-        return self.app.openapi_schema
-
-
-    app.openapi = custom_openapi
+        self.app.openapi = custom_openapi()'''
 
     def _callsubroutine(self, Processname, Processparams):
         retVars=""
@@ -161,7 +163,7 @@ class UOFastServer:
         
         return mstring
 
-    def __uogetfile(self, FileName : str):
+    def _uogetfile(self, FileName):
         print("Call _uogetfile",str(FileName))
         filerecords = []
         try:
@@ -169,7 +171,6 @@ class UOFastServer:
                 subcount=0
                 errVars=""
                 conn.logger_info("BEGIN Reading file ..." + FileName)
-
                 ### Call get file routine
                 ###
                 uofile = uopy.File(FileName,None,session=conn.socket)
@@ -191,16 +192,13 @@ class UOFastServer:
             retVars = ""
             print("Error calling FileRead " + FileName, str(e))
             raise HTTPException(status_code=418, detail=str(e.detail))   
-        
-        
+               
         return filerecords
 
-    def __uogetfilewithdict(self, FileName : file_dict_obj):
+    def _uogetfilewithdict(self, FileName : file_dict_obj):
         print("Call _uogetfile",str(FileName.file_name))
-        
         file_name=FileName.file_name
         file_dict=FileName.dict_fields
-
         filerecords = []
         try:
             with self.pool.connection() as conn:
@@ -234,6 +232,13 @@ class UOFastServer:
         
         
         return filerecords
+
+    def run(self):
+        # uvicorn.run(self.app, host="0.0.0.0", port=8000) #work but i wanna use 
+        # reload=True which nedd to pass app in pattern "module:app"
+        uvicorn.run(self.app, host="0.0.0.0", port=8200, reload=True, use_colors=False) 
+                 # self.app ->  server.app
+
 
 server = UOFastServer()
 
