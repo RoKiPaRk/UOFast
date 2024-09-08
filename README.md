@@ -2,6 +2,8 @@
 
 UOFast is a U2 UOPY based restful service which pools U2 UOPY connections and accepts GET/PUT type requests to U2 databases. Its based on FastAPI, gsocketpool, pydantic and uopy. This is an opensource sample, to demonstrate the capabilities of UOPY connectivity using a restful service. #U2 #uopy #sample #python #Unidata #example.
 
+!!! Latest update 09/06/24 - pypi installer created !!!
+
 Check Python installation - Since uofast is based on python, it need python version 3.9.1 and above to function.
 
 1. **How to check python version ?**
@@ -19,9 +21,7 @@ Please download python 3.9.1 from the below site.
 
 3. **Install required packages**
 
-The below step will install all the required "include" packages for uofast.
-
-\>_pip install -r requirements.txt_
+pip install UOFast
 
 # Setup
 
@@ -51,13 +51,12 @@ Edit uofast.cfg in the uofast installation directory. Some of the setting have b
 
 # Runtime
 
-Startup of UOFast in included in a .bat file – uofaststart.bat. The primary command used to startup UOFast is :
+	After installing UOFast in your local directory, run the below command to run UOFast server.
 
-_python -m uvicorn main:app --port 8200_
+	uvicorn UOFast.main:server.app --port=8200
 
 Tip : The port number can be manipulated, to select a port of your choice.
 
-After invoking \>uofaststart.bat, the output should look similar to below :
 
 ![](RackMultipart20220926-1-gwyz19_html_2e7a7741c26f7e62.png)
 

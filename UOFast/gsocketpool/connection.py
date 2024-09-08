@@ -84,7 +84,7 @@ class m_connection(Connection):
             password = self.configparams.UOpassword,
             account = self.configparams.UOaccount,
             service=self.configparams.UOservice, 
-            port=self.configparams.UOport)
+            port=self.configparams.UOport, encoding='cp1252')
             
             self.sessport = str(conn.get_atvar(uopy.AtVar.USER_NO))
             sessionlogfile = self.configparams.UOConnectionLogs.replace(".log",self.sessport + ".log")    
