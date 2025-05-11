@@ -110,6 +110,49 @@ class UOFastServer():
                 #FastMVApi = None
 
             return UOFast
+            
+        @self.app.get('/UOFile/{FileName}/{recID}')
+        def uofast_file_process_by_id(FileName :str, recID: str):
+            print("multi_svr_object",FileName)
+
+            try:
+                print("Params",FileName)
+                #multi_svr_object.ProcessParams = json.loads(multi_svr_object.ProcessParams)
+                UOFast = self._uogetfilebyid(FileName, recID)
+            except Exception as e:
+                raise HTTPException(status_code=418, detail=str(e.detail))
+                #FastMVApi = None
+
+            return UOFast
+
+        @self.app.post('/UODFile/{FileName}/{recID}')
+        def uofast_file_process_by_id(FileName :str, recID: str, file_dict: List[str] = None):
+            print("multi_svr_object",FileName)
+
+            try:
+                print("Params",FileName)
+                #multi_svr_object.ProcessParams = json.loads(multi_svr_object.ProcessParams)
+                UOFast = self._uogetfilebyidwithdict(FileName, recID, file_dict)
+            except Exception as e:
+                raise HTTPException(status_code=418, detail=str(e.detail))
+                #FastMVApi = None
+
+            return UOFast
+
+        @self.app.get('/UODFile/{FileName}/{recID}')
+        def uofast_file_process_by_id(FileName :str, recID: str, file_dict: List[str] = None):
+            print("multi_svr_object",FileName)
+
+            try:
+                print("Params",FileName)
+                #multi_svr_object.ProcessParams = json.loads(multi_svr_object.ProcessParams)
+                UOFast = self._uogetfilebyidwithdict(FileName, recID, file_dict)
+            except Exception as e:
+                raise HTTPException(status_code=418, detail=str(e.detail))
+                #FastMVApi = None
+
+            return UOFast
+        
         '''
         def custom_openapi():
             if self.app.openapi_schema:
@@ -195,6 +238,16 @@ class UOFastServer():
                
         return filerecords
 
+    def _read_record_with_dict(self, uofile, record_id, file_dict, file_name):
+        rec = uofile.read_named_fields(record_id, file_dict)
+        rec_list = rec[3][0]
+        my_dict = dict(zip(file_dict, rec_list))
+        my_dict['_recID'] = str(record_id)
+        my_dict['_COLLECTION'] = file_name
+        print(f"Reading record {record_id} from file {file_name}")
+        return my_dict
+
+
     def _uogetfilewithdict(self, FileName : file_dict_obj):
         print("Call _uogetfile",str(FileName.file_name))
         file_name=FileName.file_name
@@ -213,15 +266,38 @@ class UOFastServer():
                 id_list = uopy.List(0,session=conn.socket).select(uofile).read_list()
                 
                 #filerecords = uofile.read_records(id_list)[3]
-                for x in id_list:
-                    rec = uofile.read_named_fields(x,file_dict)
-                    rec_list = rec[3][0]
-                    my_dict = dict(zip(file_dict, rec_list))
-                    my_dict['_recID'] = str(x)
-                    my_dict['_COLLECTION'] = file_name
-                    print("Reading record if from file " + file_name, str(x))
-                    
+                for record_id in id_list:
+                    my_dict = self._read_record_with_dict(uofile, record_id, file_dict, file_name)
                     filerecords.append(my_dict)
+                
+                conn.logger_info("END Reading file ..." + file_name)
+            
+        except Exception as e:
+            retVars = ""
+            print("Error calling FileRead " + FileName, str(e))
+            raise HTTPException(status_code=418, detail=str(e.detail))   
+        
+        
+        return filerecords
+
+    def _uogetfilebyidwithdict(self, FileName : file_dict_obj, recID):
+        print("Call _uogetfile",str(FileName.file_name))
+        file_name=FileName.file_name
+        file_dict=FileName.dict_fields
+        filerecords = []
+        try:
+            with self.pool.connection() as conn:
+                subcount=0
+                errVars=""
+                conn.logger_info("BEGIN Reading file ..." + file_name)
+                conn.logger_info("Processing dict " + str(file_dict))
+
+                ### Call get file routine
+                ###
+                uofile = uopy.File(file_name,None,session=conn.socket)
+                
+                my_dict = self._read_record_with_dict(uofile, recID, file_dict, file_name)
+                filerecords.append(my_dict)
                 
                 conn.logger_info("END Reading file ..." + file_name)
             
@@ -236,7 +312,7 @@ class UOFastServer():
     def run(self):
         # uvicorn.run(self.app, host="0.0.0.0", port=8000) #work but i wanna use 
         # reload=True which nedd to pass app in pattern "module:app"
-        uvicorn.run(self.app, host="0.0.0.0", port=8200, reload=True, use_colors=False) 
+        uvicorn.run(self.app, host="localhost", port=8200, reload=True, use_colors=False) 
                  # self.app ->  server.app
 
 
