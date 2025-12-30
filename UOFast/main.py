@@ -119,6 +119,7 @@ class UOFastServer():
                 print("Params",FileName)
                 #multi_svr_object.ProcessParams = json.loads(multi_svr_object.ProcessParams)
                 UOFast = self._uogetfilebyid(FileName, recID)
+            
             except Exception as e:
                 raise HTTPException(status_code=418, detail=str(e.detail))
                 #FastMVApi = None
@@ -308,11 +309,35 @@ class UOFastServer():
         
         
         return filerecords
+    
+    def _uogetfilebyid(self, FileName: str, recID: str):
+        print("Call _uogetfilebyid",str(FileName), str(recID))
+        filerecords = []
+        try:
+            with self.pool.connection() as conn:
+                conn.logger_info("BEGIN Reading file ..." + FileName + " rec " + recID)
+                ### Call get file routine 
+                uofile = uopy.File(FileName,None,session=conn.socket)
+                
+                rec = str(uofile.read(recID))
+                mstring = mdatarecord()
+                mstring.populateArray(rec)
+                print("Reading record id from file " + FileName, str(recID))
+                mstring.key_id = str(recID)
+                filerecords.append(mstring)
+                conn.logger_info("END Reading file ..." + FileName)
+            
+        except Exception as e:
+            retVars = ""
+            print("Error calling FileRead " + FileName, str(e))
+            raise HTTPException(status_code=418, detail=str(e.detail))   
+                
+        return filerecords
 
     def run(self):
         # uvicorn.run(self.app, host="0.0.0.0", port=8000) #work but i wanna use 
         # reload=True which nedd to pass app in pattern "module:app"
-        uvicorn.run(self.app, host="localhost", port=8200, reload=True, use_colors=False) 
+        uvicorn.run(self.app, host="0.0.0.0", port=8200, reload=True, use_colors=False) 
                  # self.app ->  server.app
 
 
