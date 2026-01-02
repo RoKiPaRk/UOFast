@@ -120,3 +120,12 @@ class mdatarecord(mrecord):
 class file_dict_obj(BaseModel):
     file_name : str
     dict_fields : list[str]
+
+class file_select_object(BaseModel):
+    file_name : str
+    select_criteria : str
+    list_name : str
+    dict_fields : list[str]
+    pagelen : Optional[int] = 100
+    page : Optional[int] = 1
+    
