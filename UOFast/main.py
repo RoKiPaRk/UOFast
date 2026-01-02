@@ -6,6 +6,7 @@
 
 from ast import Str
 from socket import socket
+from uuid import uuid4
 from fastapi import FastAPI, HTTPException
 from typing import List, Optional
 from pydantic import BaseModel
@@ -96,6 +97,17 @@ class UOFastServer():
                 #FastMVApi = None
 
             return UOFast
+        
+        @self.app.post('/UODFileSelectList')
+        def uofast_file_process_select_list(FileSelect : file_select_object): 
+            
+            try:
+                print("Params", str(FileSelect))
+                UOFast = self._uogetfilewithselectlist(FileSelect)
+            except Exception as e:
+                raise HTTPException(status_code=418, detail=str(e.detail))
+
+            return UOFast
 
         @self.app.get('/UOFile/{FileName}')
         def uofast_file_process(FileName :str):
@@ -140,6 +152,24 @@ class UOFastServer():
 
             return UOFast
 
+        @self.app.put('/UODFile/{FileName}/{recID}')
+        def uofast_file_process_by_id_put(FileName :str, recID: str, file_data: dict):
+            print("PUT UODFile", FileName, recID, file_data)
+            try:
+                UOFast = self._uoputfilebyidwithdict(FileName, recID, file_data)
+            except Exception as e:
+                raise HTTPException(status_code=418, detail=str(e.detail))
+            return UOFast
+
+        @self.app.delete('/UODFile/{FileName}/{recID}')
+        def uofast_file_process_by_id_delete(FileName :str, recID: str):
+            print("DELETE UODFile", FileName, recID)
+            try:
+                UOFast = self._uodeletefilebyid(FileName, recID)
+            except Exception as e:
+                raise HTTPException(status_code=418, detail=str(e.detail))
+            return UOFast
+    
         @self.app.get('/UODFile/{FileName}/{recID}')
         def uofast_file_process_by_id(FileName :str, recID: str, file_dict: List[str] = None):
             print("multi_svr_object",FileName)
@@ -154,6 +184,15 @@ class UOFastServer():
 
             return UOFast
         
+        @self.app.post('/UOCommand')
+        def uofast_command_process(command_string: str):
+            print("UOCommand", command_string)
+            try:
+                UOFast = self._uoruncommand(command_string)
+            except Exception as e:
+                raise HTTPException(status_code=418, detail=str(e.detail))
+            return UOFast
+    
         '''
         def custom_openapi():
             if self.app.openapi_schema:
@@ -305,11 +344,24 @@ class UOFastServer():
         except Exception as e:
             retVars = ""
             print("Error calling FileRead " + FileName, str(e))
-            raise HTTPException(status_code=418, detail=str(e.detail))   
+            raise HTTPException(status_code=418, detail=str(e))
         
         
         return filerecords
     
+    def _uoruncommand(self, command_string: str):
+        print("Call _uoruncommand", command_string)
+        output = ""
+        try:
+            with self.pool.connection() as conn:
+                conn.logger_info(f"BEGIN Running command: {command_string}")
+                output = conn.socket.command(command_string)
+                conn.logger_info(f"END Running command: {command_string}")
+        except Exception as e:
+            print(f"Error running command: {command_string}", str(e))
+            raise HTTPException(status_code=418, detail=str(e.detail))
+        return {"output": output}
+
     def _uogetfilebyid(self, FileName: str, recID: str):
         print("Call _uogetfilebyid",str(FileName), str(recID))
         filerecords = []
@@ -334,12 +386,146 @@ class UOFastServer():
                 
         return filerecords
 
+    def _uoputfilebyidwithdict(self, FileName: str, recID: str, file_data: dict):
+        print("Call _uoputfilebyidwithdict", FileName, recID, file_data)
+        filerecords = []
+        try:
+            with self.pool.connection() as conn:
+                conn.logger_info(f"BEGIN Writing file {FileName} rec {recID} with dict")
+                uofile = uopy.File(FileName, None, session=conn.socket)
+
+                # Read the existing record to merge or create a new one
+                try:
+                    existing_record = uofile.read(recID)
+                except uopy.UopyError as e:
+                    if "RECORD NOT FOUND" in str(e).upper():
+                        existing_record = uopy.DynArray(session=conn.socket)
+                    else:
+                        raise
+
+                # Update the existing_record with the new data from file_data
+                for field_name, field_value in file_data.items():
+                    # Assuming field_name corresponds to an attribute number or can be mapped
+                    # For simplicity, let's assume field_name is an attribute number for now
+                    # In a real scenario, you'd need a dictionary mapping field names to attribute numbers
+                    try:
+                        attr_num = int(field_name) # This is a simplification
+                        existing_record[attr_num] = str(field_value)
+                    except ValueError:
+                        # Handle cases where field_name is not an integer (e.g., a named field)
+                        # This would require a more sophisticated mapping or direct named field write if uopy supports it
+                        pass
+
+                uofile.write(recID, existing_record)
+                conn.logger_info(f"END Writing file {FileName} rec {recID} with dict")
+        except Exception as e:
+            print(f"Error calling FileWrite {FileName}", str(e))
+            raise HTTPException(status_code=418, detail=str(e.detail))
+
+        return filerecords
+
+    def _uogetfilewithselectlist(self, file_select : file_select_object):
+        print(f"Call _uogetfilewithselectlist for : {str(file_select)})")
+        filerecords = []
+        try:
+            filerecords = self._get_paged_records(file_select)
+        except Exception as e:
+            print(f"Error running command: {str(file_select)}", str(e))
+            raise HTTPException(status_code=418, detail=str(e.detail))
+        
+        return filerecords
+
+    
+    def _get_paged_records(self, file_select: file_select_object):
+        """
+        Fetches a paginated list of records. 
+        If a list_name is provided, it reads that list. 
+        Otherwise, it executes the select_statement to create a new list.
+        """
+        # Extract parameters from the request object
+        file_name = file_select.file_name
+        dict_fields = file_select.dict_fields
+        list_name = file_select.list_name
+        current_page = file_select.page
+        page_length = file_select.pagelen
+        select_statement = file_select.select_criteria
+
+        record_ids = []
+        with self.pool.connection() as conn:
+        # If a list name is provided, use it to read the list of record IDs
+            if list_name:
+                conn.logger_info(f"Reading from existing select list: {list_name}")
+                get_list_cmd = f"GET-LIST {list_name}"
+                command = uopy.Command(get_list_cmd, session=conn.socket)
+                command.run()
+                select_list = uopy.List(0, session=conn.socket)
+                record_ids = select_list.read_list()               
+        # If no list name but a statement is provided, execute the select statement
+            elif select_statement:
+                conn.logger_info(f"Executing select statement: {select_statement}")
+                # Execute the command, which populates the default select list (0)
+                command = uopy.Command(select_statement, session=conn.socket)
+                command.run()
+                select_list = uopy.List(0, session=conn.socket)
+                record_ids = select_list.read_list() 
+                #now save the list to server _PH_
+                list_name = file_name + str(uuid4().hex)
+                save_list_cmd = f"SAVE-LIST {list_name}"
+                command = uopy.Command(save_list_cmd, session=conn.socket)
+                command.run()
+                
+            else:
+                # Fallback to selecting all records if no statement or list is provided
+                conn.logger_info(f"No select statement or list provided. Selecting all from {file_name}")
+                Exception("Either select_criteria or list_name must be provided.")
+
+            records = []
+            # Calculate pagination start and end indices
+            start_index = (current_page - 1) * page_length
+            end_index = start_index + page_length
+
+            # Get the slice of IDs for the current page
+            page_ids = record_ids[start_index:end_index]
+            
+            # Return early if no records are on this page
+            if not page_ids:
+                return {'select_list': list_name, 'records': records}
+
+            # Open the file to read records
+            uofile = uopy.File(file_name, None, session=conn.socket)
+
+            # Read records for the IDs in the current page
+            for record_id in page_ids:
+                if record_id:
+                    my_dict = self._read_record_with_dict(uofile, record_id, dict_fields, file_name)
+                    records.append(my_dict)
+            return {'select_list': list_name, 'records': records}
+
+
+    def _uodeletefilebyid(self, FileName: str, recID: str):
+        print("Call _uodeletefilebyid", FileName, recID)
+        try:
+            with self.pool.connection() as conn:
+                conn.logger_info(f"BEGIN Deleting record {recID} from file {FileName}")
+                uofile = uopy.File(FileName, None, session=conn.socket)
+                uofile.delete(recID)
+                conn.logger_info(f"END Deleting record {recID} from file {FileName}")
+        except uopy.UopyError as e:
+            if "RECORD NOT FOUND" in str(e).upper():
+                raise HTTPException(status_code=404, detail=f"Record '{recID}' not found in file '{FileName}'")
+            else:
+                print(f"Error deleting record {recID} from file {FileName}", str(e))
+                raise HTTPException(status_code=418, detail=str(e.detail))
+        except Exception as e:
+            print(f"Error deleting record {recID} from file {FileName}", str(e))
+            raise HTTPException(status_code=418, detail=str(e.detail))
+        return {"message": f"Record {recID} deleted successfully from file {FileName}"}
+
     def run(self):
         # uvicorn.run(self.app, host="0.0.0.0", port=8000) #work but i wanna use 
         # reload=True which nedd to pass app in pattern "module:app"
         uvicorn.run(self.app, host="0.0.0.0", port=8200, reload=True, use_colors=False) 
                  # self.app ->  server.app
-
 
 server = UOFastServer()
 
